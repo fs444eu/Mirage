@@ -1,0 +1,34 @@
+[package]
+name = "mirage"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Mirage - a minimal private browser that never reports leaving the tab"
+
+[lib]
+name = "mirage"
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "Mirage"
+path = "src/main.rs"
+
+[dependencies]
+tao = "0.37"
+wry = "0.57"
+serde_json.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+webkit2gtk = { version = "2.0", features = ["v2_40"] }
+
+[build-dependencies]
+buildkit.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"

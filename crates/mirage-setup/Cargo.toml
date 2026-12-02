@@ -1,0 +1,19 @@
+[package]
+name = "mirage-setup"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Mirage installer: one EXE that installs, updates and uninstalls Mirage for the current user"
+
+[[bin]]
+name = "MirageSetup"
+path = "src/main.rs"
+
+[dependencies]
+winreg.workspace = true
+windows-sys.workspace = true
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell", "Win32_Foundation"] }
+
+[build-dependencies]
+buildkit.workspace = true

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mirage" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+    <!-- Behind the status and navigation bars: Mirage's window grey (ui.html). -->
+    <color name="bg">#F3F4F6</color>
+    <color name="logo_bg">#141414</color>
+</resources>
