@@ -164,7 +164,7 @@ impl Browser {
             .with_bounds(rect(-(w + 64.0), BAR_H, w, h - BAR_H));
         match self.host.build(builder) {
             Ok(view) => {
-                #[cfg(windows)]
+                #[cfg(any(windows, target_os = "linux"))]
                 {
                     let proxy = self.proxy.clone();
                     if let Err(e) = crate::trackers::install(&view, move || {
@@ -398,7 +398,8 @@ fn wipe_all_but_logins(view: &WebView) {
 
 #[cfg(target_os = "linux")]
 fn wipe_all_but_logins(view: &WebView) {
-    use webkit2gtk::{WebContextExt, WebViewExt, WebsiteDataManagerExt, WebsiteDataTypes};
+    use gtk::glib::translate::{IntoGlib, ToGlibPtr};
+    use webkit2gtk::{WebContextExt, WebViewExt, WebsiteDataTypes};
     use wry::WebViewExtUnix;
 
     let types = WebsiteDataTypes::MEMORY_CACHE
@@ -406,7 +407,13 @@ fn wipe_all_but_logins(view: &WebView) {
         | WebsiteDataTypes::OFFLINE_APPLICATION_CACHE
         | WebsiteDataTypes::SESSION_STORAGE;
     if let Some(manager) = view.webview().context().and_then(|c| c.website_data_manager()) {
-        manager.clear(types, gtk::glib::TimeSpan::from_seconds(0), None::<&gtk::gio::Cancellable>, |_| {});
+        // The binding leaves webkit_website_data_manager_clear out; timespan 0 = all of it.
+        unsafe {
+            webkit2gtk_sys::webkit_website_data_manager_clear(
+                manager.to_glib_none().0, types.into_glib(), 0,
+                std::ptr::null_mut(), None, std::ptr::null_mut(),
+            );
+        }
     }
 }
 

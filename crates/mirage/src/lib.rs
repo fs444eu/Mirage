@@ -309,7 +309,7 @@ pub fn js_render(tabs: &[(u32, &str, &str, bool)], active: u32) -> String {
 //  Platforms: desktop (Windows, Linux) and Android
 // ---------------------------------------------------------------------------
 
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 mod trackers;
 
 #[cfg(not(target_os = "android"))]
