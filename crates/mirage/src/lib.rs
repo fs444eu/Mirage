@@ -145,12 +145,20 @@ pub fn resolve(input: &str, http_ok: &Mutex<HashSet<String>>) -> String {
 // ---------------------------------------------------------------------------
 
 /// Mirage's own pages, served from memory with a strict CSP.
+/// The system accent colour ("#rrggbb": GTK theme on Linux, Windows accent), set once at start.
+/// Mirage's pages build their Material / Fluent colours from it (<html data-accent>).
+pub(crate) static ACCENT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
 fn serve_ui(_id: wry::WebViewId, _req: Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
+    let body: Cow<'static, [u8]> = match ACCENT.get() {
+        Some(a) => Cow::Owned(UI.replacen("<html>", &format!("<html data-accent=\"{a}\">"), 1).into_bytes()),
+        None => Cow::Borrowed(UI.as_bytes()),
+    };
     Response::builder()
         .header(CONTENT_TYPE, "text/html; charset=utf-8")
         .header("Content-Security-Policy", UI_CSP)
         .header("Cache-Control", "no-store")
-        .body(Cow::Borrowed(UI.as_bytes()))
+        .body(body)
         .unwrap()
 }
 

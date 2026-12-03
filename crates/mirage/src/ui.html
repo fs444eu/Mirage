@@ -415,11 +415,194 @@ body.m.e .dialog button {
 body.m.e .dialog button:active { border-radius: 10px; background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
 body.m.e .dialog button.go { background: var(--md-error); color: var(--md-on-primary); }
 @media (prefers-color-scheme: dark) { body.m.e .dialog button.go { color: #690005; } }
+/* ======================================================================
+   Desktop skins. Linux: Material 3 Expressive (body.md). Windows: Fluent 2 (body.f).
+   Both take their accent from the system (<html data-accent>, see the script).
+   ====================================================================== */
+
+/* ---------- Linux: Material 3 Expressive ---------- */
+body.md {
+  --md-primary: #3B5BA9; --md-on-primary: #FFFFFF;
+  --md-primary-container: #DAE2FF; --md-on-primary-container: #0E2A66;
+  --md-secondary-container: #DCE2F9; --md-on-secondary-container: #141B2C;
+  --md-tertiary-container: #D4F2FF; --md-on-tertiary-container: #001F2A;
+  --md-surface: #FAF8FF; --md-surface-container-low: #F4F3FA; --md-surface-container: #EEEDF4;
+  --md-surface-container-high: #E8E7EF; --md-surface-container-highest: #E2E2E9;
+  --md-on-surface: #1A1B21; --md-on-surface-variant: #44464F; --md-outline-variant: #C5C6D0;
+  --md-error: #BA1A1A; --md-error-container: #FFDAD6; --md-on-error-container: #410002;
+  --spring: linear(0, 0.052, 0.17, 0.316, 0.463, 0.598, 0.712, 0.804, 0.875, 0.927, 0.963, 0.988, 1.002, 1.011, 1.014, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1);
+  --bounce: linear(0, 0.091, 0.294, 0.526, 0.737, 0.901, 1.01, 1.071, 1.093, 1.091, 1.074, 1.052, 1.031, 1.014, 1.002, 0.995, 0.992, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+  --bg: var(--md-surface-container); --card: var(--md-surface); --text: var(--md-on-surface);
+  --secondary: var(--md-on-surface-variant); --tertiary: var(--md-on-surface-variant);
+  --accent: var(--md-primary); --accent-text: var(--md-primary); --on-accent: var(--md-on-primary); --red: var(--md-error);
+  font-family: "Google Sans Flex", "Google Sans", "Roboto Flex", Roboto, "Noto Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  body.md {
+    --md-primary: #B1C5FF; --md-on-primary: #0E2A66;
+    --md-primary-container: #2A4485; --md-on-primary-container: #DAE2FF;
+    --md-secondary-container: #3F4759; --md-on-secondary-container: #DCE2F9;
+    --md-tertiary-container: #004D62; --md-on-tertiary-container: #BAEAFF;
+    --md-surface: #121318; --md-surface-container-low: #1A1B21; --md-surface-container: #1E1F25;
+    --md-surface-container-high: #292A2F; --md-surface-container-highest: #33353A;
+    --md-on-surface: #E2E2E9; --md-on-surface-variant: #C5C6D0; --md-outline-variant: #44464F;
+    --md-error: #FFB4AB; --md-error-container: #93000A; --md-on-error-container: #FFDAD6;
+  }
+}
+/* State layers: on-surface at 8 % hover, 10 % press, as in M3 */
+body.md .icon, body.md .tab, body.md .tab .x { position: relative; }
+body.md .icon:hover, body.md .tab:hover, body.md .tab .x:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+body.md .icon {
+  width: 40px; height: 40px; color: var(--md-on-surface-variant);
+  transition: border-radius .4s var(--bounce), background .15s, transform .4s var(--spring), opacity .15s;
+}
+body.md .icon:active { border-radius: 12px; transform: none; background: color-mix(in srgb, var(--md-on-surface) 12%, transparent); }
+body.md .tabs { height: 42px; padding: 6px 8px 0 10px; gap: 6px; }
+body.md .tab {
+  height: 34px; padding: 0 4px 0 14px; border-radius: 17px; color: var(--md-on-surface-variant);
+  transition: border-radius .45s var(--bounce), background .2s, color .2s;
+}
+body.md .tab.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-weight: 600; border-radius: 12px; }
+body.md .tab.active:hover { background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)); }
+body.md .tab .t { font-size: 13.5px; }
+body.md .tab .x { width: 26px; height: 26px; transition: border-radius .4s var(--bounce), background .15s; }
+body.md .tab .x:active { border-radius: 8px; }
+body.md .tab .dot { background: var(--md-primary); }
+body.md .tabs .icon { width: 34px; height: 34px; }
+body.md .toolbar { height: 48px; padding: 0 10px 0 14px; gap: 2px; }
+body.md .toolbar .logo { display: none; }
+body.md .toolbar .mark { display: grid; width: 30px; height: 30px; margin-right: 6px; }
+body.md .toolbar .mark svg { width: 18px; height: 18px; }
+body.md .toolbar .pill {
+  height: 40px; padding: 0 16px; margin: 0 8px; border-radius: 20px; background: var(--md-surface-container-highest);
+  outline: 0; transition: border-radius .45s var(--bounce), background .2s, box-shadow .2s;
+}
+body.md .toolbar .pill:focus-within { border-radius: 12px; background: var(--md-surface); box-shadow: inset 0 0 0 2px var(--md-primary); }
+body.md .pill .lead.secure { color: var(--md-primary); }
+body.md .shield {
+  height: 32px; padding: 0 12px 0 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+}
+body.md #cookies.on { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+body.md #burn { color: var(--md-error); }
+body.md .progress { height: 2px; margin: 0 14px; }
+body.md .progress.on { background: var(--md-secondary-container); border-radius: 2px; }
+body.md .progress.on::after { background: var(--md-primary); border-radius: 2px; }
+/* Material mark (the eye in a 12-scallop cookie): toolbar and the new-tab page */
+body.md .mark { display: grid; place-items: center; position: relative; flex: none; color: var(--md-on-primary); }
+body.md .mark .bg { position: absolute; inset: 0; background: var(--md-primary); animation: turn 24s linear infinite; }
+body.md .mark svg { position: relative; }
+@keyframes turn { to { transform: rotate(1turn); } }
+/* New tab */
+body.md #page { background: var(--md-surface); }
+body.md .hero { gap: 28px; }
+body.md .hero h1 { font-size: 52px; font-weight: 600; letter-spacing: -.8px; gap: 18px; font-variation-settings: "wdth" 110, "ROND" 100; }
+body.md .hero h1 .logo { display: none; }
+body.md .hero h1 .mark { width: 64px; height: 64px; }
+body.md .hero h1 .mark svg { width: 36px; height: 36px; }
+body.md .hero .sub { font-size: 17px; margin-top: -18px; color: var(--md-on-surface-variant); }
+body.md .hero .pill {
+  height: 56px; padding: 0 22px; gap: 14px; border-radius: 28px; background: var(--md-surface-container-high); outline: 0;
+  transition: border-radius .45s var(--bounce), background .2s, box-shadow .2s;
+}
+body.md .hero .pill:focus-within { border-radius: 16px; background: var(--md-surface-container-highest); box-shadow: inset 0 0 0 2px var(--md-primary); }
+body.md .hero .pill input { font-size: 17px; }
+
+/* ---------- Windows: Fluent 2 (Windows 11) ---------- */
+body.f {
+  --f-base: #F3F3F3; --f-layer: #F9F9F9; --f-card: #FFFFFF; --f-text: #1A1A1A; --f-text2: #5D5D5D; --f-text3: #8A8A8A;
+  --f-subtle-hover: rgba(0, 0, 0, .0373); --f-subtle-press: rgba(0, 0, 0, .0241);
+  --f-control: rgba(255, 255, 255, .7); --f-control-hover: rgba(249, 249, 249, .5); --f-stroke: rgba(0, 0, 0, .0578);
+  --f-stroke-strong: rgba(0, 0, 0, .1622); --f-accent: #005FB8; --f-accent-text: #003E92; --f-on-accent: #FFFFFF;
+  --f-red: #C42B1C; --f-shadow: 0 2px 4px rgba(0, 0, 0, .04), 0 8px 16px rgba(0, 0, 0, .14);
+  --bg: var(--f-base); --card: var(--f-layer); --text: var(--f-text); --secondary: var(--f-text2); --tertiary: var(--f-text3);
+  --accent: var(--f-accent); --accent-text: var(--f-accent-text); --on-accent: var(--f-on-accent); --red: var(--f-red);
+  --fill: var(--f-subtle-hover);
+  font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  body.f {
+    --f-base: #202020; --f-layer: #2C2C2C; --f-card: #2B2B2B; --f-text: #FFFFFF; --f-text2: #C5C5C5; --f-text3: #9A9A9A;
+    --f-subtle-hover: rgba(255, 255, 255, .0605); --f-subtle-press: rgba(255, 255, 255, .0419);
+    --f-control: rgba(255, 255, 255, .0605); --f-control-hover: rgba(255, 255, 255, .0837); --f-stroke: rgba(255, 255, 255, .0698);
+    --f-stroke-strong: rgba(255, 255, 255, .5442); --f-accent: #60CDFF; --f-accent-text: #99EBFF; --f-on-accent: #000000;
+    --f-red: #FF99A4; --f-shadow: 0 2px 4px rgba(0, 0, 0, .26), 0 8px 16px rgba(0, 0, 0, .26);
+  }
+}
+body.f svg { stroke-width: 1.6; }
+body.f .icon {
+  width: 34px; height: 32px; border-radius: 4px; color: var(--f-text);
+  transition: background .083s cubic-bezier(0, 0, 0, 1);
+}
+body.f .icon:hover { background: var(--f-subtle-hover); }
+body.f .icon:active { background: var(--f-subtle-press); transform: none; color: var(--f-text2); }
+body.f .icon:active svg { transform: scale(.9); transition: transform .167s cubic-bezier(0, 0, 0, 1); }
+/* Tab strip: the active tab is the toolbar's own layer, rising out of it (Edge on Windows 11) */
+body.f .tabs { height: 40px; padding: 6px 8px 0 8px; gap: 0; align-items: flex-end; }
+body.f .tab {
+  position: relative; height: 34px; padding: 0 4px 0 12px; border-radius: 8px 8px 0 0; gap: 8px;
+  color: var(--f-text2); max-width: 240px; flex-basis: 240px;
+  transition: background .083s cubic-bezier(0, 0, 0, 1), color .083s;
+}
+body.f .tab:not(.active):hover { background: transparent; color: var(--f-text); }
+body.f .tab:not(.active):hover::before {
+  content: ""; position: absolute; inset: 3px 2px 5px; border-radius: 6px; background: var(--f-subtle-hover); z-index: -1;
+}
+body.f .tab:not(.active) + .tab:not(.active)::after {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 12px; width: 1px; background: var(--f-stroke-strong); opacity: .5;
+}
+body.f .tab.active { background: var(--f-layer); color: var(--f-text); font-weight: 400; box-shadow: 0 -1px 0 var(--f-stroke), 1px 0 0 var(--f-stroke), -1px 0 0 var(--f-stroke); }
+/* the curved feet that join the active tab to the toolbar */
+body.f .tab.active::before, body.f .tab.active::after {
+  content: ""; position: absolute; bottom: 0; width: 8px; height: 8px; background: transparent;
+}
+body.f .tab.active::before { left: -8px; border-bottom-right-radius: 8px; box-shadow: 4px 4px 0 4px var(--f-layer); }
+body.f .tab.active::after { right: -8px; border-bottom-left-radius: 8px; box-shadow: -4px 4px 0 4px var(--f-layer); }
+body.f .tab .t { font-size: 12px; }
+body.f .tab .x { width: 24px; height: 24px; border-radius: 4px; opacity: 1; color: var(--f-text2); }
+body.f .tab .x:hover { background: var(--f-subtle-hover); }
+body.f .tab .x svg { width: 12px; height: 12px; }
+body.f .tab .dot { background: var(--f-accent); }
+body.f .tabs .icon { width: 30px; height: 30px; margin: 0 0 2px 6px; }
+body.f .toolbar { height: 50px; padding: 0 8px; gap: 2px; background: var(--f-layer); border-bottom: 1px solid var(--f-stroke); }
+body.f .toolbar .logo { width: 22px; height: 22px; margin: 0 6px 0 4px; }
+body.f .toolbar .pill {
+  height: 34px; margin: 0 8px; padding: 0 12px; border-radius: 17px; background: var(--f-control);
+  outline: 0; box-shadow: inset 0 0 0 1px var(--f-stroke);
+  transition: background .083s cubic-bezier(0, 0, 0, 1), box-shadow .083s;
+}
+body.f .toolbar .pill:hover { background: var(--f-control-hover); }
+body.f .toolbar .pill:focus-within { background: var(--f-card); box-shadow: inset 0 0 0 1px var(--f-stroke), inset 0 0 0 2px var(--f-accent); }
+body.f .pill input { font-size: 13px; color: var(--f-text); }
+body.f .pill .lead.secure { color: var(--f-text2); }
+body.f .shield {
+  height: 26px; padding: 0 10px 0 8px; border-radius: 4px; font-size: 12px; font-weight: 600;
+  background: transparent; color: var(--f-accent-text); box-shadow: inset 0 0 0 1px var(--f-stroke);
+}
+body.f #cookies.on { color: var(--f-accent-text); background: var(--f-subtle-hover); }
+body.f #burn { color: var(--f-red); }
+body.f .progress { height: 2px; margin-top: -2px; position: relative; z-index: 1; }
+body.f .progress.on::after { background: var(--f-accent); border-radius: 1px; animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+/* New tab: a Mica-like base with an elevated search box */
+body.f #page { background: var(--f-base); }
+body.f .hero { gap: 24px; }
+body.f .hero h1 { font: 600 40px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; gap: 14px; }
+body.f .hero h1 .logo { width: 48px; height: 48px; }
+body.f .hero .sub { font-size: 15px; margin-top: -16px; color: var(--f-text2); }
+body.f .hero .pill {
+  height: 48px; padding: 0 16px; gap: 12px; border-radius: 24px; background: var(--f-card); outline: 0;
+  box-shadow: var(--f-shadow), inset 0 0 0 1px var(--f-stroke); transition: box-shadow .167s cubic-bezier(0, 0, 0, 1);
+}
+body.f .hero .pill:focus-within { box-shadow: var(--f-shadow), inset 0 0 0 1px var(--f-stroke), inset 0 -2px 0 var(--f-accent); }
+body.f .hero .pill input { font-size: 15px; }
+body:not(.md):not(.m) .mark { display: none; }
+.scrim { display: none; }
 </style>
 </head>
 <body>
 
-<svg hidden>
+<!-- Not "hidden": gradients inside a display:none <svg> are not drawn -->
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
   <symbol id="i-logo" viewBox="0 0 256 256">
     <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#2C2C2C"/><stop offset="1" stop-color="#0A0A0A"/></linearGradient></defs>
@@ -452,6 +635,7 @@ body.m.e .dialog button.go { background: var(--md-error); color: var(--md-on-pri
   <div class="tabs" id="tabs"></div>
   <div class="toolbar">
     <svg class="logo"><use href="#i-logo"/></svg>
+    <span class="mark"><span class="bg" id="barMarkBg"></span><svg><use href="#i-eye"/></svg></span>
     <button class="icon" id="back" data-tip="back"><svg><use href="#i-back"/></svg></button>
     <button class="icon" id="fwd" data-tip="forward"><svg><use href="#i-fwd"/></svg></button>
     <button class="icon" id="reload" data-tip="reload"><svg><use href="#i-reload"/></svg></button>
@@ -830,6 +1014,83 @@ function setupPage() {
   send("ready");
 }
 
+// ---------- desktop look: Material 3 Expressive on Linux, Fluent 2 on Windows ----------
+// Colours: OKLCH, with tone t (0-100, like M3's HCT tone) mapped to OKLab lightness (t + 16) / 116.
+const hex2rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const lin = (c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const gam = (c) => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+function toOklch(hex) {
+  const [r, g, b] = hex2rgb(hex).map(lin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(A, B), Math.atan2(B, A)];
+}
+function oklchRgb(L, C, H) {
+  const A = C * Math.cos(H), B = C * Math.sin(H);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+          -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+          -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+}
+// The colour of tone t at this chroma and hue, chroma lowered until it fits sRGB.
+function tone(t, C, H) {
+  const L = Math.min(1, (t + 16) / 116);
+  let rgb;
+  for (let c = C; ; c *= 0.92) {
+    rgb = oklchRgb(L, c, H);
+    if (rgb.every((v) => v >= -0.0005 && v <= 1.0005) || c < 0.001) break;
+  }
+  return "#" + rgb.map((v) => Math.round(gam(Math.min(1, Math.max(0, v))) * 255).toString(16).padStart(2, "0")).join("");
+}
+// Material 3 scheme from one seed colour: primary, secondary, tertiary (hue + 60°), neutrals.
+function materialScheme(seed) {
+  const [, C, H] = toOklch(seed);
+  const p = (t) => tone(t, Math.max(C, 0.09), H), s = (t) => tone(t, 0.035, H), r = (t) => tone(t, 0.07, H + 1.05);
+  const n = (t) => tone(t, 0.008, H), v = (t) => tone(t, 0.02, H);
+  const scheme = (d) => ({
+    primary: p(d ? 80 : 40), on_primary: p(d ? 20 : 100), primary_container: p(d ? 30 : 90), on_primary_container: p(d ? 90 : 10),
+    secondary_container: s(d ? 30 : 90), on_secondary_container: s(d ? 90 : 10),
+    tertiary_container: r(d ? 30 : 90), on_tertiary_container: r(d ? 90 : 10),
+    surface: n(d ? 6 : 98), surface_container_low: n(d ? 10 : 96), surface_container: n(d ? 12 : 94),
+    surface_container_high: n(d ? 17 : 92), surface_container_highest: n(d ? 22 : 90),
+    on_surface: n(d ? 90 : 10), on_surface_variant: v(d ? 80 : 30), outline_variant: v(d ? 30 : 80),
+  });
+  return { light: scheme(false), dark: scheme(true) };
+}
+// Fluent: the accent as Windows shades it, darker on light, lighter on dark.
+function fluentAccent(seed) {
+  const [, C, H] = toOklch(seed);
+  const a = (t) => tone(t, C, H);
+  return `body.f { --f-accent: ${a(42)}; --f-accent-text: ${a(30)}; }
+    @media (prefers-color-scheme: dark) { body.f { --f-accent: ${a(80)}; --f-accent-text: ${a(88)}; } }`;
+}
+function desktopLook() {
+  const fluent = /Windows/.test(navigator.userAgent);
+  document.body.classList.add(fluent ? "f" : "md");
+  const seed = document.documentElement.dataset.accent;
+  const style = document.createElement("style");
+  if (seed && /^#[0-9a-fA-F]{6}$/.test(seed)) {
+    if (fluent) style.textContent = fluentAccent(seed);
+    else {
+      const sch = materialScheme(seed);
+      const vars = (roles) => Object.entries(roles).map(([k, v]) => `--md-${k.replace(/_/g, "-")}: ${v};`).join(" ");
+      style.textContent = `body.md { ${vars(sch.light)} } @media (prefers-color-scheme: dark) { body.md { ${vars(sch.dark)} } }`;
+    }
+  }
+  document.head.appendChild(style);
+  if (!fluent) {
+    $("barMarkBg").style.clipPath = scallop(30, 10, .07);
+    $("markBg").style.clipPath = scallop(64, 12, .06);
+  }
+}
+
+if (MODE !== "home") desktopLook();
 if (MODE === "bar") setupBar(); else setupPage();
 </script>
 </body>

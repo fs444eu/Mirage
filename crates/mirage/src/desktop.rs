@@ -63,10 +63,60 @@ impl Host {
         b.build_as_child(&self.window)
     }
 
-    /// Inner size in logical px.
+    /// The system accent colour as "#rrggbb": the GTK theme's accent (GTK 3 themes that follow
+    /// libadwaita name it accent_bg_color, older ones only theme_selected_bg_color) on Linux,
+    /// the accent of Settings > Personalisation > Colours on Windows.
+    fn accent(&self) -> Option<String> {
+        #[cfg(target_os = "linux")]
+        {
+            use gtk::prelude::*;
+            let style = self.fixed.style_context();
+            let c = style.lookup_color("accent_bg_color").or_else(|| style.lookup_color("theme_selected_bg_color"))?;
+            let to = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+            Some(format!("#{:02x}{:02x}{:02x}", to(c.red()), to(c.green()), to(c.blue())))
+        }
+        #[cfg(windows)]
+        {
+            use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
+            use windows::core::w;
+            let mut abgr = 0u32;
+            let mut size = 4u32;
+            let r = unsafe {
+                RegGetValueW(HKEY_CURRENT_USER, w!(r"Software\Microsoft\Windows\DWM"), w!("AccentColor"),
+                    RRF_RT_REG_DWORD, None, Some(&mut abgr as *mut u32 as *mut _), Some(&mut size))
+            };
+            r.is_ok().then(|| format!("#{:02x}{:02x}{:02x}", abgr & 0xFF, (abgr >> 8) & 0xFF, (abgr >> 16) & 0xFF))
+        }
+        #[cfg(not(any(target_os = "linux", windows)))]
+        None
+    }
+
+    /// Size of the area the views fill, in logical px.
     fn size(&self) -> (f64, f64) {
+        #[cfg(target_os = "linux")]
+        {
+            use gtk::prelude::*;
+            let a = self.fixed.allocation();
+            if a.width() > 1 && a.height() > 1 {
+                return (a.width() as f64, a.height() as f64);
+            }
+        }
         let s = self.window.inner_size().to_logical::<f64>(self.window.scale_factor());
         (s.width, s.height)
+    }
+
+    /// A view's bounds at (x, y) of that area. On Linux wry places a view in toplevel-window
+    /// coordinates, so the GtkFixed's own offset (below GTK's client-side title bar) is added.
+    fn rect(&self, x: f64, y: f64, w: f64, h: f64) -> Rect {
+        #[cfg(target_os = "linux")]
+        {
+            use gtk::prelude::*;
+            let a = self.fixed.allocation();
+            if a.width() > 1 && a.height() > 1 {
+                return rect(x + a.x() as f64, y + a.y() as f64, w, h);
+            }
+        }
+        rect(x, y, w, h)
     }
 }
 
@@ -98,12 +148,15 @@ impl Browser {
             Some(dir) => (dir, None),
             None => data_dir(),
         };
+        if let Some(accent) = host.accent() {
+            let _ = crate::ACCENT.set(accent);
+        }
         let mut ctx = WebContext::new(Some(dir));
         let (w, _) = host.size();
         let ui = host.build(
             ui_ipc(base(WebViewBuilder::new_with_web_context(&mut ctx)), &proxy)
                 .with_url(ui_url("bar"))
-                .with_bounds(rect(0.0, 0.0, w, BAR_H)),
+                .with_bounds(host.rect(0.0, 0.0, w, BAR_H)),
         )?;
         // A kept profile still never keeps cache, history or form data from last time.
         if KEEP_COOKIES.load(Ordering::Relaxed) {
@@ -136,10 +189,10 @@ impl Browser {
 
     fn layout(&self) {
         let (w, h) = self.host.size();
-        let _ = self.ui.set_bounds(rect(0.0, 0.0, w, BAR_H));
+        let _ = self.ui.set_bounds(self.host.rect(0.0, 0.0, w, BAR_H));
         for t in &self.tabs {
             let x = if t.id == self.active { 0.0 } else { -(w + 64.0) };
-            let _ = t.view.set_bounds(rect(x, BAR_H, w, h - BAR_H));
+            let _ = t.view.set_bounds(self.host.rect(x, BAR_H, w, h - BAR_H));
         }
     }
 
@@ -161,7 +214,7 @@ impl Browser {
         let (w, h) = self.host.size();
         let builder = content(WebViewBuilder::new_with_web_context(&mut self.ctx), id, &self.proxy, &self.http_ok)
             .with_url(url.clone())
-            .with_bounds(rect(-(w + 64.0), BAR_H, w, h - BAR_H));
+            .with_bounds(self.host.rect(-(w + 64.0), BAR_H, w, h - BAR_H));
         match self.host.build(builder) {
             Ok(view) => {
                 #[cfg(any(windows, target_os = "linux"))]

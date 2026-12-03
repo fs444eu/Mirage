@@ -29,7 +29,7 @@ buildkit.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
-windows = { version = "0.62", features = ["Win32_Foundation"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Registry"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"
