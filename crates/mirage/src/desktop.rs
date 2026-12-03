@@ -270,7 +270,7 @@ impl Browser {
                     let _ = t.view.load_url(&url);
                 }
             }
-            UserEvent::Keep(_) => {}
+            UserEvent::Keep(_) | UserEvent::Look(..) => {}
         }
     }
 

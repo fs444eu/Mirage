@@ -225,8 +225,8 @@ body.m .prefs.open { grid-template-rows: 1fr; margin-top: 0; }
 body.m .prefs > div { overflow: hidden; }
 body.m .pref { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--card); cursor: pointer; }
 body.m .pref:first-child { border-radius: 20px 20px 0 0; }
-body.m .pref:not(:nth-child(3)) { border-bottom: 1px solid var(--fill); }
-body.m .pref:nth-child(3) { border-radius: 0 0 20px 20px; }
+body.m .pref:not(:nth-last-child(2)) { border-bottom: 1px solid var(--fill); }
+body.m .pref:nth-last-child(2) { border-radius: 0 0 20px 20px; }
 body.m .pref .txt { flex: 1; min-width: 0; }
 body.m .pref .t { font-size: 15px; font-weight: 600; }
 body.m .pref .d { font-size: 12px; color: var(--secondary); margin-top: 2px; }
@@ -249,6 +249,172 @@ body.m .round {
   width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center;
   background: var(--fill); color: var(--red);
 }
+body.m .mark, body.m .scrim { display: none; }
+
+/* ---------- Android skin 2: Material 3 Expressive (body.m.e) ----------
+   Colour roles come from the phone's wallpaper (Material You, set by mirage.settings);
+   these are the fallback scheme. Shapes morph on press, motion runs on springs. */
+body.m.e {
+  --md-primary: #3B5BA9; --md-on-primary: #FFFFFF;
+  --md-primary-container: #DAE2FF; --md-on-primary-container: #0E2A66;
+  --md-secondary-container: #DCE2F9; --md-on-secondary-container: #141B2C;
+  --md-tertiary-container: #D4F2FF; --md-on-tertiary-container: #001F2A;
+  --md-surface: #FAF8FF; --md-surface-container-low: #F4F3FA; --md-surface-container: #EEEDF4;
+  --md-surface-container-high: #E8E7EF; --md-surface-container-highest: #E2E2E9;
+  --md-on-surface: #1A1B21; --md-on-surface-variant: #44464F; --md-outline-variant: #C5C6D0;
+  --md-error: #BA1A1A; --md-error-container: #FFDAD6; --md-on-error-container: #410002;
+  --spring: linear(0, 0.052, 0.17, 0.316, 0.463, 0.598, 0.712, 0.804, 0.875, 0.927, 0.963, 0.988, 1.002, 1.011, 1.014, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1);
+  --bounce: linear(0, 0.091, 0.294, 0.526, 0.737, 0.901, 1.01, 1.071, 1.093, 1.091, 1.074, 1.052, 1.031, 1.014, 1.002, 0.995, 0.992, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+  --bg: var(--md-surface); --card: var(--md-surface-container); --fill: var(--md-surface-container-highest);
+  --text: var(--md-on-surface); --secondary: var(--md-on-surface-variant); --tertiary: var(--md-on-surface-variant);
+  --red: var(--md-error); --accent: var(--md-primary); --accent-text: var(--md-primary); --on-accent: var(--md-on-primary);
+  --shadow: rgba(0, 0, 0, .12);
+  --shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  font-family: "Google Sans Flex", "Google Sans", "Roboto Flex", Roboto, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  body.m.e {
+    --md-primary: #B1C5FF; --md-on-primary: #0E2A66;
+    --md-primary-container: #2A4485; --md-on-primary-container: #DAE2FF;
+    --md-secondary-container: #3F4759; --md-on-secondary-container: #DCE2F9;
+    --md-tertiary-container: #004D62; --md-on-tertiary-container: #BAEAFF;
+    --md-surface: #121318; --md-surface-container-low: #1A1B21; --md-surface-container: #1E1F25;
+    --md-surface-container-high: #292A2F; --md-surface-container-highest: #33353A;
+    --md-on-surface: #E2E2E9; --md-on-surface-variant: #C5C6D0; --md-outline-variant: #44464F;
+    --md-error: #FFB4AB; --md-error-container: #93000A; --md-on-error-container: #FFDAD6;
+    --shadow: rgba(0, 0, 0, .4);
+  }
+}
+body.m.e .hero { padding: 40px 0 140px; gap: 20px; }
+/* Title: the eye in a slowly turning 12-scallop "cookie" (M3 Expressive shape) */
+body.m.e .hero h1 { font-size: 44px; font-weight: 600; letter-spacing: -.6px; gap: 14px; font-variation-settings: "wdth" 110, "ROND" 100; }
+body.m.e .hero h1 .logo { display: none; }
+body.m.e .mark { display: grid; place-items: center; position: relative; width: 52px; height: 52px; flex: none; color: var(--md-on-primary); }
+body.m.e .mark .bg { position: absolute; inset: 0; background: var(--md-primary); animation: turn 24s linear infinite; }
+body.m.e .mark svg { position: relative; width: 30px; height: 30px; }
+@keyframes turn { to { transform: rotate(1turn); } }
+/* Tagline: a tonal chip that opens the switches */
+body.m.e .hero .sub {
+  align-self: flex-start; margin: -6px 0 0; height: 40px; padding: 0 14px 0 12px; border-radius: 12px; gap: 8px;
+  background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 15px; font-weight: 500;
+  transition: border-radius .4s var(--bounce), background .2s, transform .4s var(--bounce);
+}
+body.m.e .hero .sub::before { content: ""; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: var(--shield) center / contain no-repeat; mask: var(--shield) center / contain no-repeat; }
+body.m.e .hero .sub.open { border-radius: 20px; }
+body.m.e .hero .sub:active { transform: scale(.96); border-radius: 20px; }
+body.m.e .hero .sub.off { background: var(--md-error-container); color: var(--md-on-error-container); }
+/* Switches: a segmented list (big outer corners, small inner ones) */
+body.m.e .prefs { margin-top: -20px; transition: grid-template-rows .45s var(--spring), margin .45s var(--spring); }
+body.m.e .prefs.open { margin-top: 0; }
+body.m.e .prefs > div { display: flex; flex-direction: column; gap: 2px; }
+body.m.e .pref { padding: 16px 16px 16px 20px; border: 0 !important; border-radius: 6px; background: var(--md-surface-container); gap: 16px; }
+body.m.e .pref:first-child { border-radius: 24px 24px 6px 6px; }
+body.m.e .pref:nth-last-child(2) { border-radius: 6px 6px 24px 24px; }
+body.m.e .pref .t { font-size: 16px; font-weight: 500; }
+body.m.e .pref .d { font-size: 13px; color: var(--md-on-surface-variant); }
+body.m.e .prefs .note { color: var(--md-on-surface-variant); padding: 8px 20px 0; }
+/* M3 switch: outlined track and a small thumb when off; filled track, big thumb with a check when on */
+body.m.e .switch {
+  width: 52px; height: 32px; border-radius: 16px; background: var(--md-surface-container-highest);
+  box-shadow: inset 0 0 0 2px var(--md-on-surface-variant); transition: background .2s, box-shadow .2s;
+}
+body.m.e .switch::after {
+  top: 8px; left: 8px; width: 16px; height: 16px; box-shadow: none; background: var(--md-on-surface-variant);
+  transition: transform .45s var(--bounce), width .3s var(--spring), height .3s var(--spring), top .3s var(--spring), left .3s var(--spring), background .2s;
+}
+body.m.e .switch.on { background: var(--md-primary); box-shadow: none; }
+body.m.e .switch.on::after {
+  top: 4px; left: 4px; width: 24px; height: 24px; transform: translateX(20px); background: var(--md-on-primary);
+  -webkit-mask: none;
+}
+body.m.e .switch.on::before {
+  content: ""; position: absolute; z-index: 1; top: 10px; left: 30px; width: 12px; height: 12px; background: var(--md-primary);
+  -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat;
+}
+body.m.e .pref:active .switch::after { width: 28px; height: 28px; top: 2px; left: 2px; }
+body.m.e .pref:active .switch.on::after { left: 2px; }
+/* Search: a 56 dp pill on the highest container */
+body.m.e .hero .pill {
+  height: 56px; border-radius: 28px; padding: 0 20px; gap: 14px; background: var(--md-surface-container-high);
+  box-shadow: none; outline: 0;
+  transition: border-radius .45s var(--bounce), background .2s, opacity .3s, filter .3s, transform .45s var(--spring);
+}
+body.m.e .hero .pill:focus-within { background: var(--md-surface-container-highest); border-radius: 16px; }
+body.m.e .hero .pill .lead { color: var(--md-on-surface-variant); width: 22px; height: 22px; }
+body.m.e .hero .pill input { font-size: 17px; }
+body.m.e .section { font-size: 14px; font-weight: 600; color: var(--md-primary); letter-spacing: .1px; margin: 12px 8px -6px; }
+/* Tab cards: big corners, avatar in a different shape per card */
+body.m.e .card { gap: 10px; }
+body.m.e .row {
+  min-height: 140px; padding: 16px; border-radius: 28px; gap: 12px; background: var(--md-surface-container); box-shadow: none;
+  transition: border-radius .45s var(--bounce), transform .45s var(--spring), background .25s, opacity .2s;
+}
+body.m.e .row:hover { background: var(--md-surface-container); }
+body.m.e .row.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); box-shadow: none; }
+body.m.e .row:active { border-radius: 16px; transform: scale(.97); }
+body.m.e .row .ava { width: 44px; height: 44px; border-radius: 0; font-size: 18px; font-weight: 700; }
+body.m.e .row .ava.c0 { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+body.m.e .row .ava.c1 { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+body.m.e .row .ava.c2 { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+body.m.e .row.active .ava.c2 { background: var(--md-surface); }
+body.m.e .row .title { font-size: 16px; font-weight: 500; }
+body.m.e .row .url { font-size: 13px; color: var(--md-on-surface-variant); }
+body.m.e .row .icon {
+  top: 12px; right: 12px; width: 32px; height: 32px; background: transparent; color: var(--md-on-surface-variant);
+  transition: border-radius .4s var(--bounce), background .2s;
+}
+body.m.e .row .icon:active { background: var(--md-surface-container-highest); border-radius: 10px; }
+body.m.e.scrub .row, body.m.e.scrub #hNew { transition: transform .45s var(--spring), opacity .2s, border-radius .45s var(--bounce), background .2s; }
+body.m.e.scrub .row:not(.hot) { opacity: .5; transform: scale(.97); }
+body.m.e .row.hot { transform: scale(1.03); border-radius: 20px; background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: none; }
+body.m.e #hNew.hot { transform: scale(1.04); border-radius: 18px; }
+/* Bottom: a floating toolbar with a filled "New tab" button and a tonal "erase" button */
+body.m.e .actions {
+  left: 16px; right: 16px; bottom: 16px; padding: 8px; gap: 8px; border-radius: 40px; border: 0;
+  background: var(--md-surface-container-high); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 6px 20px var(--shadow);
+}
+body.m.e .btn.primary {
+  height: 56px; border-radius: 28px; font-size: 16px; font-weight: 600; background: var(--md-primary); color: var(--md-on-primary);
+  transition: border-radius .45s var(--bounce), transform .45s var(--spring), background .3s, color .3s;
+}
+body.m.e .btn.primary:active { border-radius: 14px; transform: scale(.98); }
+body.m.e .drop.open {
+  background: var(--md-surface-container-highest); color: var(--md-on-surface); border-radius: 18px;
+  box-shadow: none; animation: drop-e .55s var(--bounce);
+}
+@keyframes drop-e { 0% { transform: scale(.94, 1); } 100% { transform: none; } }
+body.m.e .round {
+  width: 56px; height: 56px; border-radius: 28px; background: var(--md-error-container); color: var(--md-on-error-container);
+  transition: border-radius .45s var(--bounce), transform .45s var(--spring), width .45s var(--spring), opacity .2s, margin .45s var(--spring);
+}
+body.m.e .round:active { border-radius: 14px; transform: scale(.95); }
+body.m.e .round svg { width: 22px; height: 22px; }
+/* "Erase everything?" as an M3 dialog */
+body.m.e .scrim {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 10; padding: 24px;
+  background: rgba(0, 0, 0, .32); opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+body.m.e .scrim.open { opacity: 1; pointer-events: auto; }
+body.m.e .dialog {
+  width: min(100%, 360px); padding: 24px; border-radius: 28px; background: var(--md-surface-container-high);
+  display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+  transform: scale(.85) translateY(24px); transition: transform .5s var(--bounce);
+}
+body.m.e .scrim.open .dialog { transform: none; }
+body.m.e .dialog > svg { width: 26px; height: 26px; color: var(--md-error); }
+body.m.e .dialog h2 { font-size: 24px; font-weight: 500; }
+body.m.e .dialog p { font-size: 15px; line-height: 1.45; color: var(--md-on-surface-variant); }
+body.m.e .dialog .btns { align-self: stretch; display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+body.m.e .dialog button {
+  height: 44px; padding: 0 22px; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--md-primary);
+  transition: border-radius .4s var(--bounce), background .2s;
+}
+body.m.e .dialog button:active { border-radius: 10px; background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
+body.m.e .dialog button.go { background: var(--md-error); color: var(--md-on-primary); }
+@media (prefers-color-scheme: dark) { body.m.e .dialog button.go { color: #690005; } }
 </style>
 </head>
 <body>
@@ -263,6 +429,11 @@ body.m .round {
       <path d="M72 184 L184 72"/>
     </g>
     <circle cx="128" cy="128" r="20" fill="#FFF" stroke="none"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="24 24 208 208">
+    <g stroke="currentColor" stroke-width="18" fill="none" stroke-linecap="round">
+      <path d="M48 128 A101.55 101.55 0 0 1 208 128 A101.55 101.55 0 0 1 48 128 Z"/><path d="M72 184 L184 72"/></g>
+    <circle cx="128" cy="128" r="22" fill="currentColor" stroke="none"/>
   </symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
   <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -298,7 +469,7 @@ body.m .round {
 <!-- New tab (desktop) and the tab screen (Android) -->
 <div id="page" hidden>
   <div class="hero">
-    <h1><svg class="logo"><use href="#i-logo"/></svg>Mirage</h1>
+    <h1><svg class="logo"><use href="#i-logo"/></svg><span class="mark"><span class="bg" id="markBg"></span><svg><use href="#i-eye"/></svg></span>Mirage</h1>
     <div class="sub" id="tagline" data-t="tagline"></div>
     <div class="prefs" id="prefs" hidden><div>
       <div class="pref" data-pref="stealth"><div class="txt"><div class="t" data-t="pStealth"></div>
@@ -307,6 +478,8 @@ body.m .round {
         <div class="d" data-t="pTrackersD"></div></div><span class="switch" id="sw-trackers"></span></div>
       <div class="pref" data-pref="cookies"><div class="txt"><div class="t" data-t="pCookies"></div>
         <div class="d" data-t="pCookiesD"></div></div><span class="switch" id="sw-cookies"></span></div>
+      <div class="pref" data-pref="look"><div class="txt"><div class="t" data-t="pLook"></div>
+        <div class="d" data-t="pLookD"></div></div><span class="switch" id="sw-look"></span></div>
       <div class="note" data-t="pNote"></div>
     </div></div>
     <form class="pill" id="search" action="https://duckduckgo.com/" method="get">
@@ -322,6 +495,16 @@ body.m .round {
       </div>
       <button class="round" id="hBurn" data-tip="burn"><svg><use href="#i-delete"/></svg></button>
     </div>
+  </div>
+</div>
+
+<!-- Android, Material 3 Expressive: the "erase everything?" dialog -->
+<div class="scrim" id="scrim">
+  <div class="dialog" role="dialog" aria-modal="true">
+    <svg><use href="#i-delete"/></svg>
+    <h2 data-t="burn"></h2>
+    <p id="dlgText"></p>
+    <div class="btns"><button id="dlgNo" data-t="cancel"></button><button class="go" id="dlgYes" data-t="erase"></button></div>
   </div>
 </div>
 
@@ -343,6 +526,8 @@ const STR = {
     cookiesOn: "Cookies сохраняются: входы на сайтах переживают перезапуск. Нажмите, чтобы стирать их.",
     cookiesOff: "Cookies стираются при закрытии. Нажмите, чтобы сохранять их.",
     restart: "Вступит в силу после перезапуска Mirage.",
+    pLook: "Material 3 Expressive", pLookD: "Цвета обоев, живые формы и пружинная анимация",
+    cancel: "Отмена", erase: "Стереть",
   },
   en: {
     back: "Back", forward: "Forward", reload: "Reload", stop: "Stop", newtab: "New tab",
@@ -359,6 +544,8 @@ const STR = {
     cookiesOn: "Cookies are kept: site logins survive restarts. Click to erase them instead.",
     cookiesOff: "Cookies are erased on close. Click to keep them.",
     restart: "Takes effect after Mirage restarts.",
+    pLook: "Material 3 Expressive", pLookD: "Wallpaper colours, living shapes and springy motion",
+    cancel: "Cancel", erase: "Erase",
   },
 };
 const L = STR[(navigator.language || "en").slice(0, 2)] || STR.en;
@@ -391,6 +578,7 @@ window.mirage = {
       b.title = (p.cookies ? L.cookiesOn : L.cookiesOff) + (p.restart ? " " + L.restart : "");
       return;
     }
+    if ("look" in p) setLook(p.look, p.palette);
     $("sw-cookies").classList.toggle("on", !!p.cookies);
     $("sw-stealth").classList.toggle("on", p.stealth);
     $("sw-trackers").classList.toggle("on", p.trackers);
@@ -406,6 +594,50 @@ window.mirage = {
 };
 
 function current() { return state.tabs.find((t) => t.id === state.active) || {}; }
+
+// ---------- Android, Material 3 Expressive ----------
+const expressive = () => document.body.classList.contains("e");
+
+// A round shape with n soft scallops (depth d), as an SVG path for clip-path, size x size px.
+function scallop(size, n, d, spin = 0) {
+  const r = size / 2, pts = [];
+  for (let i = 0; i < 144; i++) {
+    const a = (i / 144) * 2 * Math.PI;
+    const k = r * (1 - d + d * Math.cos(n * a + spin));
+    pts.push(`${(r + k * Math.cos(a)).toFixed(2)} ${(r + k * Math.sin(a)).toFixed(2)}`);
+  }
+  return `path('M${pts.join("L")}Z')`;
+}
+// The M3 Expressive shape set used for the tab avatars (44 px): cookie, clover, sunny, circle, pill-ish squircle.
+const SHAPES = [scallop(44, 9, .07), scallop(44, 4, .16, Math.PI / 4), scallop(44, 8, .045), "circle(50%)", "inset(0 round 14px)"];
+
+// Material You: { light: { primary: "#rrggbb", ... }, dark: {...} } from the phone (Android 12+).
+function setLook(look, palette) {
+  const on = look !== "classic";
+  document.body.classList.toggle("e", on);
+  $("sw-look").classList.toggle("on", on);
+  let style = $("dyn");
+  if (!style) { style = document.createElement("style"); style.id = "dyn"; document.head.appendChild(style); }
+  const vars = (roles) => Object.entries(roles || {})
+    .filter(([k, v]) => /^[a-z_]+$/.test(k) && /^#[0-9a-fA-F]{6}$/.test(v))
+    .map(([k, v]) => `--md-${k.replace(/_/g, "-")}: ${v};`).join(" ");
+  style.textContent = palette ? `body.m.e { ${vars(palette.light)} }
+    @media (prefers-color-scheme: dark) { body.m.e { ${vars(palette.dark)} } }` : "";
+  renderHome();
+}
+
+// "Erase everything?": the M3 dialog, or the system one in the classic look.
+function askBurn(go) {
+  const text = keepCookies ? L.burnAskKeep : L.burnAsk;
+  if (!expressive()) { if (confirm(text)) go(); return; }
+  $("dlgText").textContent = text;
+  const scrim = $("scrim");
+  scrim.classList.add("open");
+  const close = () => scrim.classList.remove("open");
+  $("dlgNo").onclick = close;
+  scrim.onclick = (e) => { if (e.target === scrim) close(); };
+  $("dlgYes").onclick = () => { close(); go(); };
+}
 
 // ---------- desktop toolbar ----------
 function renderBar() {
@@ -476,9 +708,9 @@ function renderHome() {
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (_) { return u; } };
   $("list").hidden = $("listTitle").hidden = !tabs.length;
   $("listTitle").textContent = `${L.tabs} · ${tabs.length}`;
-  $("list").innerHTML = tabs.map((t) => `
+  $("list").innerHTML = tabs.map((t, i) => `
     <div class="row ${t.id === state.active ? "active" : ""}" data-id="${t.id}">
-      <span class="ava">${esc((host(t.url)[0] || "•").toUpperCase())}</span>
+      <span class="ava c${i % 3}" style="${expressive() ? `clip-path:${SHAPES[i % SHAPES.length]}` : ""}">${esc((host(t.url)[0] || "•").toUpperCase())}</span>
       <div class="txt"><div class="title">${esc(t.title || host(t.url))}</div>
         <div class="url">${esc(host(t.url))}</div></div>
       <button class="icon" data-close="${t.id}" title="${L.close}"><svg><use href="#i-close"/></svg></button>
@@ -543,7 +775,7 @@ function setupPage() {
   $("q").placeholder = MODE === "home" ? L.addr : L.search;
   if (MODE !== "home") return;
   // Android: this page is also the tab switcher; the form goes through Rust (URL or search).
-  document.body.classList.add("m");
+  document.body.classList.add("m", "e");     // Material 3 Expressive until the settings say otherwise
   setupScrub();
   $("homeActions").hidden = false;
   $("search").addEventListener("submit", (e) => {
@@ -587,7 +819,8 @@ function setupPage() {
     if (e.key === "Enter" && dq.value.trim()) { send("go", { input: dq.value.trim() }); dq.blur(); }
   });
   dq.addEventListener("blur", () => setTimeout(closeDrop, 0));
-  $("hBurn").onclick = () => burnAsk() && send("burn");
+  $("hBurn").onclick = () => askBurn(() => send("burn"));
+  $("markBg").style.clipPath = scallop(52, 12, .06);
   $("prefs").hidden = false;
   $("tagline").onclick = () => {
     $("prefs").classList.toggle("open");

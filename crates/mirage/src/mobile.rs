@@ -33,6 +33,34 @@ const TABS_BUTTON: &str = r#"(() => {
   if (document.documentElement) add(); else document.addEventListener("DOMContentLoaded", add);
 })();"#;
 
+/// The way back to the tab switcher in the Material 3 Expressive look: a primary-container FAB
+/// (16 dp corners that round out on press, on a spring), coloured from the phone's palette.
+const TABS_FAB: &str = r##"(() => {
+  if (window.top !== window || location.host === "mirage.home") return;
+  const P = __PALETTE__;
+  const role = (mode, name, fallback) => (P && P[mode] && /^#[0-9a-fA-F]{6}$/.test(P[mode][name] || "")) ? P[mode][name] : fallback;
+  const vars = (m, c, o) => `--c:${role(m, "primary_container", c)};--o:${role(m, "on_primary_container", o)}`;
+  const spring = "linear(0, 0.091, 0.294, 0.526, 0.737, 0.901, 1.01, 1.071, 1.093, 1.091, 1.074, 1.052, 1.031, 1.014, 1.002, 0.995, 0.992, 0.991, 0.992, 0.994, 0.996, 0.998, 1)";
+  const add = () => {
+    const host = document.createElement("mirage-tabs");
+    const root = host.attachShadow({ mode: "closed" });
+    root.innerHTML = `<style>
+      :host{${vars("light", "#DAE2FF", "#0E2A66")}}
+      @media (prefers-color-scheme: dark){:host{${vars("dark", "#2A4485", "#DAE2FF")}}}
+      button{position:fixed;right:16px;bottom:24px;z-index:2147483647;width:56px;height:56px;margin:0;padding:0;border:0;
+        border-radius:16px;display:grid;place-items:center;background:var(--c);color:var(--o);outline:none;
+        -webkit-tap-highlight-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.18);
+        transition:border-radius .45s ${spring},transform .45s ${spring}}
+      button:active{border-radius:28px;transform:scale(.92)}
+      svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+    </style><button aria-label="Mirage"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="12" height="13" rx="3"/>
+      <path d="M8 4h9a3 3 0 0 1 3 3v9"/></svg></button>`;
+    root.querySelector("button").onclick = () => { location.href = "https://mirage.home/"; };
+    document.documentElement.appendChild(host);
+  };
+  if (document.documentElement) add(); else document.addEventListener("DOMContentLoaded", add);
+})();"##;
+
 struct Tab {
     id: u32,
     title: String,
@@ -52,6 +80,10 @@ struct Mobile {
     /// Keep cookies and site storage across restarts and "erase everything" (MainActivity
     /// stores it and does the wiping).
     keep: bool,
+    /// "expressive" (Material 3 Expressive) or "classic"; stored by MainActivity.
+    look: String,
+    /// The phone's Material You colours as JSON, or "null".
+    palette: String,
 }
 
 impl Mobile {
@@ -62,25 +94,41 @@ impl Mobile {
 
     fn render_settings(&self) {
         let _ = self.view.evaluate_script(&format!(
-            "window.mirage && mirage.settings({{stealth: {}, trackers: {}, cookies: {}}})",
-            self.stealth, self.trackers, self.keep
+            "window.mirage && mirage.settings({{stealth: {}, trackers: {}, cookies: {}, look: {:?}, palette: {}}})",
+            self.stealth, self.trackers, self.keep, self.look, self.palette
         ));
     }
 
-    /// Hands the switches to MainActivity.configure(stealthScript, trackerDomains):
+    /// The floating "back to tabs" button injected into sites, in the current look.
+    fn tabs_button(&self) -> String {
+        if self.look == "classic" { TABS_BUTTON.to_string() } else { TABS_FAB.replace("__PALETTE__", &self.palette) }
+    }
+
+    /// Hands the switches to MainActivity.configure(stealthScript, trackerDomains, buttonScript):
     /// an empty string turns that protection off. Applies from the next page load.
     fn apply(&self) {
         use wry::WebViewExtAndroid;
         let script = if self.stealth { crate::STEALTH.to_string() } else { String::new() };
         let domains = if self.trackers { crate::trackers::DOMAINS.join(",") } else { String::new() };
+        let button = self.tabs_button();
         self.view.handle().exec(move |env, activity, _webview| {
-            let (Ok(script), Ok(domains)) = (env.new_string(script), env.new_string(domains)) else { return };
+            let (Ok(script), Ok(domains), Ok(button)) = (env.new_string(script), env.new_string(domains), env.new_string(button))
+            else { return };
             let _ = env.call_method(
                 activity,
                 "configure",
-                "(Ljava/lang/String;Ljava/lang/String;)V",
-                &[(&script).into(), (&domains).into()],
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+                &[(&script).into(), (&domains).into(), (&button).into()],
             );
+        });
+    }
+
+    fn set_look(&self) {
+        use wry::WebViewExtAndroid;
+        let look = self.look.clone();
+        self.view.handle().exec(move |env, activity, _webview| {
+            let Ok(look) = env.new_string(look) else { return };
+            let _ = env.call_method(activity, "setLook", "(Ljava/lang/String;)V", &[(&look).into()]);
         });
     }
 
@@ -138,6 +186,10 @@ impl Mobile {
                                 self.set_keep();
                                 self.render_settings();
                                 return;
+                            }
+                            "look" => {
+                                self.look = if self.look == "classic" { "expressive" } else { "classic" }.into();
+                                self.set_look();
                             }
                             _ => return,
                         }
@@ -211,6 +263,18 @@ impl Mobile {
             }
             UserEvent::Upgrade(_, url) => self.open(&url),
             UserEvent::Blocked(_) => {}
+            UserEvent::Look(look, palette) => {
+                self.look = if look == "classic" { look } else { "expressive".into() };
+                // Only well-formed JSON reaches the pages; anything else means "no palette".
+                self.palette = serde_json::from_str::<serde_json::Value>(&palette)
+                    .ok()
+                    .filter(|v| v.is_object())
+                    .map_or_else(|| "null".into(), |v| v.to_string());
+                self.apply();
+                if self.on_home {
+                    self.render_settings();
+                }
+            }
             UserEvent::Keep(keep) => {
                 self.keep = keep;
                 if self.on_home {
@@ -227,13 +291,12 @@ pub fn run() {
     let window = WindowBuilder::new().with_title("Mirage").build(&event_loop).expect("cannot create the window");
     let http_ok = Arc::new(Mutex::new(HashSet::new()));
     let view = ui_ipc(content(WebViewBuilder::new(), 0, &proxy, &http_ok), &proxy)
-        .with_initialization_script(TABS_BUTTON)
         .with_url(ui_url(""))
         .build(&window)
         .expect("cannot start the web engine");
     let mut app = Mobile {
         view, tabs: Vec::new(), active: 0, next_id: 1, on_home: true, http_ok, stealth: true, trackers: true,
-        keep: false,
+        keep: false, look: "expressive".into(), palette: "null".into(),
     };
     app.add(String::new());
     app.apply();
@@ -244,6 +307,14 @@ pub fn run() {
         app.view.handle().exec(move |env, activity, _webview| {
             if let Ok(keep) = env.call_method(activity, "keepCookies", "()Z", &[]).and_then(|v| v.z()) {
                 let _ = proxy.send_event(UserEvent::Keep(keep));
+            }
+            let read = |env: &mut jni::JNIEnv, method: &str| -> Option<String> {
+                let obj = env.call_method(activity, method, "()Ljava/lang/String;", &[]).and_then(|v| v.l()).ok()?;
+                let text: jni::objects::JString = obj.into();
+                env.get_string(&text).ok().map(String::from)
+            };
+            if let (Some(look), Some(palette)) = (read(env, "look"), read(env, "palette")) {
+                let _ = proxy.send_event(UserEvent::Look(look, palette));
             }
         });
     }

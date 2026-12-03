@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -38,6 +39,7 @@ class MainActivity : WryActivity() {
     private lateinit var root: View
     private val bars = BarsDrawable()
     private var stealth: ScriptHandler? = null
+    private var tabsButton: ScriptHandler? = null
     /** Tracker domains blocked; read on the WebView's network threads. */
     @Volatile private var trackers: List<String> = emptyList()
     private val main = Handler(Looper.getMainLooper())
@@ -121,17 +123,54 @@ class MainActivity : WryActivity() {
      * Called from Rust (mobile.rs) with the protection switches: the stealth script to run at
      * document start in every frame, and the tracker domains to block, comma-separated.
      * An empty string turns that protection off. Pages loaded from now on follow the new setting.
+     * buttonScript draws the floating "back to tabs" button on sites, in the current look.
      */
     @Suppress("unused")
-    fun configure(stealthScript: String, trackerDomains: String) {
+    fun configure(stealthScript: String, trackerDomains: String, buttonScript: String) {
         stealth?.remove()
         stealth = null
-        if (stealthScript.isNotEmpty() && ::web.isInitialized &&
-            WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
-        ) {
-            stealth = WebViewCompat.addDocumentStartJavaScript(web, stealthScript, setOf("*"))
+        tabsButton?.remove()
+        tabsButton = null
+        if (::web.isInitialized && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            if (stealthScript.isNotEmpty()) {
+                stealth = WebViewCompat.addDocumentStartJavaScript(web, stealthScript, setOf("*"))
+            }
+            if (buttonScript.isNotEmpty()) {
+                tabsButton = WebViewCompat.addDocumentStartJavaScript(web, buttonScript, setOf("*"))
+            }
         }
         trackers = if (trackerDomains.isEmpty()) emptyList() else trackerDomains.split(',')
+    }
+
+    /** Called from Rust: the look of Mirage's pages, "expressive" (Material 3 Expressive) or "classic". */
+    @Suppress("unused")
+    fun look(): String = prefs.getString(LOOK, EXPRESSIVE) ?: EXPRESSIVE
+
+    @Suppress("unused")
+    fun setLook(look: String) {
+        prefs.edit().putString(LOOK, look).apply()
+    }
+
+    /**
+     * Called from Rust: the phone's Material You colour roles, from the wallpaper, as JSON
+     * {"light": {"primary": "#rrggbb", ...}, "dark": {...}}; "" before Android 12.
+     * Android 14+ names the roles itself; 12-13 give tonal palettes, mapped as Material does.
+     */
+    @Suppress("unused")
+    fun palette(): String {
+        if (Build.VERSION.SDK_INT < 31) return ""
+        fun color(name: String): String? {
+            val id = resources.getIdentifier(name, "color", "android")
+            if (id == 0) return null
+            return String.format("#%06X", getColor(id) and 0xFFFFFF)
+        }
+        fun scheme(mode: String, tones: Map<String, String>): String =
+            ROLES.mapNotNull { role ->
+                val value = (if (Build.VERSION.SDK_INT >= 34) color("system_${role}_$mode") else null)
+                    ?: tones[role]?.let { color("system_$it") }
+                value?.let { "\"$role\":\"$it\"" }
+            }.joinToString(",", "{", "}")
+        return "{\"light\":${scheme("light", LIGHT_TONES)},\"dark\":${scheme("dark", DARK_TONES)}}"
     }
 
     /** Called from Rust: the "keep cookies" switch, stored across runs. */
@@ -291,6 +330,35 @@ class MainActivity : WryActivity() {
         var windows = 0
         const val HOME = "https://mirage.home/"
         const val KEEP = "keep_cookies"
+        const val LOOK = "look"
+        const val EXPRESSIVE = "expressive"
+        /** The colour roles ui.html uses (as --md-<role>). */
+        val ROLES = listOf(
+            "primary", "on_primary", "primary_container", "on_primary_container",
+            "secondary_container", "on_secondary_container", "tertiary_container", "on_tertiary_container",
+            "surface", "surface_container_low", "surface_container", "surface_container_high",
+            "surface_container_highest", "on_surface", "on_surface_variant", "outline_variant",
+            "error", "error_container", "on_error_container",
+        )
+        /** Android 12-13: the roles from the tonal palettes (accent1-3, neutral1-2). */
+        val LIGHT_TONES = mapOf(
+            "primary" to "accent1_600", "on_primary" to "accent1_0",
+            "primary_container" to "accent1_100", "on_primary_container" to "accent1_900",
+            "secondary_container" to "accent2_100", "on_secondary_container" to "accent2_900",
+            "tertiary_container" to "accent3_100", "on_tertiary_container" to "accent3_900",
+            "surface" to "neutral1_10", "surface_container_low" to "neutral1_50", "surface_container" to "neutral1_50",
+            "surface_container_high" to "neutral1_100", "surface_container_highest" to "neutral1_100",
+            "on_surface" to "neutral1_900", "on_surface_variant" to "neutral2_700", "outline_variant" to "neutral2_200",
+        )
+        val DARK_TONES = mapOf(
+            "primary" to "accent1_200", "on_primary" to "accent1_800",
+            "primary_container" to "accent1_700", "on_primary_container" to "accent1_100",
+            "secondary_container" to "accent2_700", "on_secondary_container" to "accent2_100",
+            "tertiary_container" to "accent3_700", "on_tertiary_container" to "accent3_100",
+            "surface" to "neutral1_900", "surface_container_low" to "neutral1_900", "surface_container" to "neutral1_800",
+            "surface_container_high" to "neutral1_800", "surface_container_highest" to "neutral1_700",
+            "on_surface" to "neutral1_100", "on_surface_variant" to "neutral2_200", "outline_variant" to "neutral2_700",
+        )
         const val SAMPLE_MS = 400L
         const val STRIP = 48
         val HOME_LIGHT = Color.rgb(0xF3, 0xF4, 0xF6)

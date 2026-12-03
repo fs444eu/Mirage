@@ -44,6 +44,10 @@ pub enum UserEvent {
     /// Android: the stored "keep cookies" switch, read from MainActivity at start.
     #[cfg_attr(not(target_os = "android"), allow(dead_code))]
     Keep(bool),
+    /// Android: the stored look ("expressive" or "classic") and the phone's Material You
+    /// colours as JSON ({"light": {role: "#rrggbb"}, "dark": {...}}), or "" before Android 12.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
+    Look(String, String),
 }
 
 /// Desktop: this run keeps cookies in a lasting profile instead of a private session.
