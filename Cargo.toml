@@ -1,12 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/common",
     "crates/buildkit",
-    "crates/specscope",
-    "crates/servicescope",
-    "crates/nlightin",
-    "crates/setup",
     "crates/mirage",
     "crates/mirage-setup",
 ]
