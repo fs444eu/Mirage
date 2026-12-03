@@ -13,18 +13,8 @@ authors = ["bpsx444"]
 license = "Proprietary"
 
 [workspace.dependencies]
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "renderer-software", "raw-window-handle-06"] }
-slint-build = "1.19"
-serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 winreg = "0.56"
-fancy-regex = "0.20"
-sha2 = "0.10"
-rfd = { version = "0.18", default-features = false }
-arboard = { version = "3", default-features = false }
-image = { version = "0.25", default-features = false, features = ["png"] }
-scope-common = { path = "crates/common" }
 buildkit = { path = "crates/buildkit" }
 
 [workspace.dependencies.windows-sys]
